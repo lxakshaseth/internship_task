@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coronavirus Covid-19 Virus Data — Global Data Dashboard</title>
+  <meta name="description" content="Data visualising the global Covid-19 pandemic. High precision replica & enhanced dashboard.">
+  <link rel="icon" type="image/png" href="https://www.covid19virusdata.com/img/favicon-96x96.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-theme="crimson">
+
+  <!-- Loader -->
+  <div class="loader" id="page-loader">
+    <div class="loader-spinner"></div>
+    <div class="loader-text">Loading Dashboard Data...</div>
+  </div>
+
+  <!-- Awwwards Honor Ribbon -->
+  <div class="awwwards">
+    <a href="https://www.awwwards.com/sites/covid-19-data-dashboard" target="_blank" title="Awwwards Site of the Day">
+      <img src="https://www.covid19virusdata.com/img/awwwards.png" alt="Awwwards Honors">
+    </a>
+  </div>
+
+  <!-- Top Navigation & Controls -->
+  <div class="top-nav">
+    <button class="nav-btn" id="sound-btn" title="Toggle UI Sound FX">
+      🔊 Sound On
+    </button>
+    <button class="nav-btn" id="share-btn" title="Copy Data Briefing">
+      📋 Copy Briefing
+    </button>
+    <button class="nav-btn" id="compare-btn" title="Compare 2 Countries">
+      ⚖️ Compare
+    </button>
+    <button class="nav-btn" id="live-api-btn" title="Toggle Real-Time Data">
+      <span class="live-indicator"></span>
+      <span id="api-btn-text">Live API Data</span>
+    </button>
+    <button class="nav-btn" id="export-btn" title="Export Dashboard Data">
+      📥 Export
+    </button>
+    <button class="nav-btn" id="info-open-btn">
+      Information
+    </button>
+  </div>
+
+  <!-- Rotated Vertical Information Side Tab -->
+  <div class="info-vertical-tab" id="info-side-tab">Information</div>
+
+  <!-- Right Floating Vertical Dot Navigation -->
+  <div class="nav-container" id="vertical-dot-nav">
+    <div class="nav-container-circ-container active" data-section="0">
+      <div class="nav-container-circ"></div>
+      <span class="nav-tooltip">Dashboard</span>
+    </div>
+    <div class="nav-container-circ-container" data-section="1">
+      <div class="nav-container-circ"></div>
+      <span class="nav-tooltip">Cases</span>
+    </div>
+    <div class="nav-container-circ-container" data-section="2">
+      <div class="nav-container-circ"></div>
+      <span class="nav-tooltip">Growth</span>
+    </div>
+    <div class="nav-container-circ-container" data-section="3">
+      <div class="nav-container-circ"></div>
+      <span class="nav-tooltip">Spread</span>
+    </div>
+    <div class="nav-container-circ-container" data-section="4">
+      <div class="nav-container-circ"></div>
+      <span class="nav-tooltip">Fatalities</span>
+    </div>
+    <div class="nav-container-circ-container" data-section="5">
+      <div class="nav-container-circ"></div>
+      <span class="nav-tooltip">Recoveries</span>
+    </div>
+    <div class="nav-container-circ-container" data-section="6">
+      <div class="nav-container-circ"></div>
+      <span class="nav-tooltip">Trend</span>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-notification" id="toast">Briefing copied to clipboard!</div>
+
+  <!-- Main Body Content -->
+  <div class="body-pane">
+
+    <!-- SECTION 1: Landing / Hero Section -->
+    <div class="landing-section s_section" id="section-0">
+      <canvas id="hero-canvas"></canvas>
+
+      <header data-aos="fade-up">
+        <h1>Covid&ndash;19<br /><span class="txt-light">Global Data Dashboard</span></h1>
+        <div class="update-status" id="last-updated-text">
+          <span class="live-indicator"></span>
+          Last updated: 31.05.20 &bull; 23:59 GMT
+        </div>
+      </header>
+
+      <div class="main-stats" data-aos="fade-up" data-aos-delay="200">
+        <div class="infographic-total-stat">
+          <div class="stat-number numeral" id="kpi-total-cases">6,150,482</div>
+          <div class="stat-caption">Cases</div>
+          <div class="case-change-stat numeral" id="kpi-total-change">+124,102</div>
+        </div>
+
+        <div class="infographic-total-stat">
+          <div class="stat-number numeral" id="kpi-fatalities">370,506</div>
+          <div class="stat-caption">Fatalities</div>
+          <div class="case-change-stat numeral" id="kpi-fatalities-change">+4,084</div>
+        </div>
+
+        <div class="infographic-total-stat">
+          <div class="stat-number numeral" id="kpi-active-cases">3,045,430</div>
+          <div class="stat-caption">Active Cases</div>
+        </div>
+      </div>
+
+      <!-- Timeline Playback Scrubber -->
+      <div class="timeline-controller" data-aos="fade-up" data-aos-delay="400">
+        <button class="timeline-play-btn" id="timeline-play-btn">▶</button>
+        <div class="timeline-slider-wrap">
+          <input type="range" id="timeline-slider" min="0" max="6" value="6" step="1">
+          <span class="timeline-date-label" id="timeline-date-label">May 30</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: Virus cases by country -->
+    <div class="section s_section bg-cool-grey-01" id="section-1">
+      <div class="section-inner" data-aos="fade-up">
+        <div class="section-header">
+          <h2>Virus cases by country</h2>
+          <p>Confirmed cases &bull; Limited to 16 worst affected countries</p>
+
+          <div class="toolbar-controls">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="cases-search" placeholder="Search country (e.g. USA, Brz)...">
+            </div>
+
+            <div class="toggle">
+              <ul>
+                <li class="toggle-cases-btn active" data-graph="graph-01">Total Cases</li>
+                <li class="toggle-cases-btn" data-graph="graph-02">Active Cases</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Graph 01: Total Cases -->
+        <div class="graph-container graph-01" id="graph-01">
+          <div class="infographic-table-graph" id="total-cases-table">
+            <!-- Dynamically populated via JS -->
+          </div>
+        </div>
+
+        <!-- Graph 02: Active Cases -->
+        <div class="graph-container graph-02 invisible" id="graph-02">
+          <div class="infographic-table-graph" id="active-cases-table">
+            <!-- Dynamically populated via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: Recent virus growth by country -->
+    <div class="section s_section bg-cool-grey-02" id="section-2">
+      <div class="section-inner" data-aos="fade-up">
+        <div class="section-header">
+          <h2>Recent virus growth by country</h2>
+          <p>Increase in cases over past 24 hours &mdash; top 8 countries</p>
+
+          <div class="toggle">
+            <ul>
+              <li class="toggle-growth-btn active" data-graph="graph-05">By Number</li>
+              <li class="toggle-growth-btn" data-graph="graph-06">By Percent</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="growth-chart-container">
+          <!-- Graph 05: Growth by Number -->
+          <div class="vertical-bar-chart graph-05" id="graph-05">
+            <!-- Dynamically populated via JS -->
+          </div>
+
+          <!-- Graph 06: Growth by Percent -->
+          <div class="vertical-bar-chart graph-06 invisible" id="graph-06">
+            <!-- Dynamically populated via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: Virus spread by country -->
+    <div class="section s_section bg-cool-grey-01" id="section-3">
+      <div class="section-inner" data-aos="fade-up">
+        <div class="section-header">
+          <h2>Virus spread by country</h2>
+          <p>Confirmed cases in relation to population size</p>
+        </div>
+
+        <div class="spread-grid" id="spread-grid-container">
+          <!-- Dynamically populated via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 5: Fatalities -->
+    <div class="section s_section bg-cool-grey-03" id="section-4">
+      <div class="section-inner" data-aos="fade-up">
+        <div class="section-header">
+          <h2>Fatalities</h2>
+          <p>Number and rate of fatalities in relation to cases</p>
+
+          <div class="toggle">
+            <ul>
+              <li class="toggle-fatalities-btn active" data-graph="graph-03">By Number</li>
+              <li class="toggle-fatalities-btn" data-graph="graph-04">By Rate</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Graph 03: Fatalities by Number -->
+        <div class="graph-container graph-03" id="graph-03">
+          <div class="infographic-table-graph" id="fatalities-num-table">
+            <!-- Dynamically populated via JS -->
+          </div>
+        </div>
+
+        <!-- Graph 04: Fatalities by Rate -->
+        <div class="graph-container graph-04 invisible" id="graph-04">
+          <div class="infographic-table-graph" id="fatalities-rate-table">
+            <!-- Dynamically populated via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 6: Recoveries -->
+    <div class="section s_section bg-cool-grey-02" id="section-5">
+      <div class="section-inner" data-aos="fade-up">
+        <div class="section-header">
+          <h2>Recoveries</h2>
+          <p>Global recoveries compared to global fatalities</p>
+        </div>
+
+        <div class="comparison-chart">
+          <div class="comparison-chart-half comparison-chart-left">
+            <div class="comparison-chart-numb numeral" id="rec-fatalities-val">370,506</div>
+            <div class="comparison-stat-caption">Fatalities (11.9%)</div>
+            <div class="comparison-bar-wrap">
+              <div class="comparison-bar-fill" id="fatality-bar-fill" style="width: 11.9%; background: #ff5252;"></div>
+            </div>
+          </div>
+
+          <div class="comparison-chart-half comparison-chart-right">
+            <div class="comparison-chart-numb numeral" id="rec-recoveries-val">2,734,546</div>
+            <div class="comparison-stat-caption">Recoveries (88.1%)</div>
+            <div class="comparison-bar-wrap">
+              <div class="comparison-bar-fill" id="recovery-bar-fill" style="width: 88.1%; background: #00e676;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 7: Trend -->
+    <div class="section s_section bg-cool-grey-01" id="section-6">
+      <div class="section-inner" data-aos="fade-up">
+        <div class="section-header">
+          <h2>Trend</h2>
+          <p>Total number of cases globally &mdash; past 7 days</p>
+        </div>
+
+        <div class="dot-chart-container">
+          <div class="dot-chart" id="trend-dot-chart">
+            <div class="dot-chart-axis-grid">
+              <div class="dot-chart-axis-line"><span class="dot-chart-axis-label">6.2m</span></div>
+              <div class="dot-chart-axis-line"><span class="dot-chart-axis-label">6.0m</span></div>
+              <div class="dot-chart-axis-line"><span class="dot-chart-axis-label">5.8m</span></div>
+              <div class="dot-chart-axis-line"><span class="dot-chart-axis-label">5.6m</span></div>
+              <div class="dot-chart-axis-line"><span class="dot-chart-axis-label">5.4m</span></div>
+              <div class="dot-chart-axis-line"><span class="dot-chart-axis-label">5.2m</span></div>
+            </div>
+            <svg class="trend-svg-line" id="trend-svg-path"></svg>
+            <!-- Dynamically populated via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      A data visualisation project by <a href="https://www.covid19virusdata.com/" target="_blank">W&ndash;Interactive</a><br />
+      &copy; Copyright 2020 &mdash; All Rights Reserved
+      
+      <div class="footer-share">
+        Share this site:<br />
+        <div class="footer-social-icons">
+          <a class="social-icon-btn" href="https://www.linkedin.com/shareArticle?url=https://covid19virusdata.com" target="_blank" title="Share on LinkedIn">in</a>
+          <a class="social-icon-btn" href="https://www.facebook.com/share.php?u=https://covid19virusdata.com" target="_blank" title="Share on Facebook">f</a>
+          <a class="social-icon-btn" href="https://twitter.com/share?url=https://covid19virusdata.com" target="_blank" title="Share on Twitter">tw</a>
+        </div>
+      </div>
+
+      <div class="footer-btt">
+        <a href="#section-0">Return to top &uarr;</a>
+      </div>
+    </footer>
+
+  </div> <!-- End body-pane -->
+
+  <!-- Slide-Over Backdrop -->
+  <div class="pane-backdrop" id="pane-backdrop"></div>
+
+  <!-- Slide-Over Info Drawer -->
+  <div class="info-pane" id="info-pane">
+    <div class="info-pane-close" id="info-close-btn">&times;</div>
+    <h2>Information</h2>
+    <p>
+      The horrific Covid&ndash;19 pandemic is affecting the whole world &mdash; some countries far worse than others. This dashboard has been created for public information purposes, visualising key data across the 16 worst affected countries.
+    </p>
+
+    <h4>Enhancements & Features</h4>
+    <p>
+      &bull; <strong>Live vs Baseline Data Toggle:</strong> Switch between 2020 baseline dataset and real-time live global COVID-19 data via disease.sh API.<br>
+      &bull; <strong>Interactive Country Filtering:</strong> Type in search box to filter across all tables.<br>
+      &bull; <strong>Country Drilldown Modal:</strong> Click any country row to inspect detailed cases per million, recovery rates, and population metrics.<br>
+      &bull; <strong>Theme Accent Customizer:</strong> Choose your preferred accent color.
+    </p>
+
+    <h4>Accent Theme Preset</h4>
+    <div class="theme-options">
+      <div class="theme-dot active" style="background: #dd1053;" data-theme="crimson" title="Crimson Red"></div>
+      <div class="theme-dot" style="background: #00d2ff;" data-theme="cyan" title="Cyber Cyan"></div>
+      <div class="theme-dot" style="background: #00e676;" data-theme="emerald" title="Emerald Green"></div>
+      <div class="theme-dot" style="background: #ffab00;" data-theme="amber" title="Neon Amber"></div>
+    </div>
+
+    <h4>About the Developer</h4>
+    <p>
+      Replicated & Enhanced based on original work by Andrew Winter (British Art Director & Designer). Engineered to production-level standards with modern glassmorphism, responsive grid, dynamic animations, and live data API integration.
+    </p>
+  </div>
+
+  <!-- Country Detail Modal -->
+  <div class="modal-overlay" id="country-modal-overlay">
+    <div class="country-modal">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-country-name">
+          🇺🇸 United States
+        </div>
+        <div class="info-pane-close" id="modal-close-btn">&times;</div>
+      </div>
+
+      <div class="modal-grid">
+        <div class="modal-card">
+          <div class="stat-caption">Total Cases</div>
+          <div class="modal-card-val numeral" id="modal-total-cases">-</div>
+        </div>
+        <div class="modal-card">
+          <div class="stat-caption">Population</div>
+          <div class="modal-card-val numeral" id="modal-population">-</div>
+        </div>
+        <div class="modal-card">
+          <div class="stat-caption">Cases / Million</div>
+          <div class="modal-card-val numeral" id="modal-cases-per-mil">-</div>
+        </div>
+        <div class="modal-card">
+          <div class="stat-caption">Recovery Rate</div>
+          <div class="modal-card-val numeral" id="modal-rec-rate" style="color: #00e676;">-</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Country Comparison Modal -->
+  <div class="modal-overlay" id="compare-modal-overlay">
+    <div class="country-modal" style="width: 650px;">
+      <div class="modal-header">
+        <div class="modal-title">
+          ⚖️ Side-by-Side Country Comparison
+        </div>
+        <div class="info-pane-close" id="compare-close-btn">&times;</div>
+      </div>
+
+      <div class="compare-select-wrap">
+        <select id="compare-c1"></select>
+        <select id="compare-c2"></select>
+      </div>
+
+      <div class="modal-grid" id="compare-grid-results">
+        <!-- Dynamically populated via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
